@@ -132,7 +132,7 @@ footer{text-align:center;background:#4d0b08;border-top:6px solid var(--turmeric)
  <form id="f">
   <label>Your name<input name="Name" required autocomplete="name"></label>
   <label>Email (optional)<input name="Email" type="email" autocomplete="email"></label>
-  <label>Your phone<input name="Phone" type="tel" required autocomplete="tel"></label>
+  <label>Your phone<input name="Phone" type="tel" required pattern="[0-9 +\(\)\-]{8,20}" title="Enter your full phone number, at least 8 digits" autocomplete="tel"></label>
   <label>Service<select name="Service" id="service" required><option value="">Choose a service</option><optgroup label="Homas and poojas"><option>Griha Pravesh Puja</option><option>Ganapati Homa</option><option>Lakshmi Homa</option><option>Navagraha Shanti</option><option>Sudarshana Homa</option><option>Ayushya Homa</option><option>Maha Mrityunjaya Homa</option><option>Chandi Homa and other Homas</option></optgroup><optgroup label="Family ceremonies"><option>Seemandham (Baby Shower)</option><option>Hindu Wedding (Vivaha)</option><option>Namakaranam</option><option>Annaprashanam</option><option>Upanayanam</option><option>Shraddham and Tarpanam</option><option>All Vedic and Vaidika Karmas</option></optgroup><optgroup label="Astrology and matching"><option>Horoscope Reading (Jyotisha / Jathagam)</option><option>Horoscope Matching (Porutham)</option><option>Matrimonial Matches (Marriage Compatibility)</option><option>Personalised Astrological Guidance</option></optgroup></select></label>
   <label>Preferred date<input name="Date" type="date" id="date" required></label>
   <label>Preferred time<input name="Time" type="time"></label>
