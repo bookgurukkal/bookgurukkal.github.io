@@ -135,7 +135,7 @@ footer{text-align:center;background:#4d0b08;border-top:6px solid var(--turmeric)
   <label>Your phone<input name="Phone" type="tel" required pattern="[0-9 +\(\)\-]{8,20}" title="Enter your full phone number, at least 8 digits" autocomplete="tel"></label>
   <label>Service<select name="Service" id="service" required><option value="">Choose a service</option><optgroup label="Homas and poojas"><option>Griha Pravesh Puja</option><option>Ganapati Homa</option><option>Lakshmi Homa</option><option>Navagraha Shanti</option><option>Sudarshana Homa</option><option>Ayushya Homa</option><option>Maha Mrityunjaya Homa</option><option>Chandi Homa and other Homas</option></optgroup><optgroup label="Family ceremonies"><option>Seemandham (Baby Shower)</option><option>Hindu Wedding (Vivaha)</option><option>Namakaranam</option><option>Annaprashanam</option><option>Upanayanam</option><option>Shraddham and Tarpanam</option><option>All Vedic and Vaidika Karmas</option></optgroup><optgroup label="Astrology and matching"><option>Horoscope Reading (Jyotisha / Jathagam)</option><option>Horoscope Matching (Porutham)</option><option>Matrimonial Matches (Marriage Compatibility)</option><option>Personalised Astrological Guidance</option></optgroup></select></label>
   <label>Preferred date<input name="Date" type="date" id="date" required></label>
-  <label>Preferred time<input name="Time" type="time"></label>
+  <label>Preferred time<select name="Time" class="slots"></select></label>
   <label>Suburb or venue<input name="Location"></label>
   <div id="birth" class="full" hidden>
    <label>Date of birth<input name="Birth date" type="date"></label>
@@ -164,7 +164,7 @@ footer{text-align:center;background:#4d0b08;border-top:6px solid var(--turmeric)
   <h3 class="full" id="who"></h3>
   <label>Service<select name="Service" id="uservice" required></select></label>
   <label>Preferred date<input name="Date" type="date" required></label>
-  <label>Preferred time<input name="Time" type="time"></label>
+  <label>Preferred time<select name="Time" class="slots"></select></label>
   <label>Suburb or venue<input name="Location"></label>
   <label class="full">Anything else<textarea name="Notes" rows="3"></textarea></label>
   <div class="full"><button class="btn" type="submit" id="save">Request these changes</button><p id="ustatus" role="status"></p></div>
@@ -230,6 +230,17 @@ f.addEventListener('submit',async e=>{
 const t=document.getElementById('t'), u=document.getElementById('u'), us=document.getElementById('uservice');
 const out=document.getElementById('status'), uout=document.getElementById('ustatus');
 us.innerHTML=s.innerHTML;
+// Half-hour time choices from 4 am to 9:30 pm, grouped by part of day.
+document.querySelectorAll('select.slots').forEach(sel=>{
+ sel.add(new Option('Any time',''));
+ let group;
+ for(let m=240;m<=1290;m+=30){
+  const h=Math.floor(m/60), mm=String(m%60).padStart(2,'0');
+  const part=h<12?'Morning':h<17?'Afternoon':'Evening';
+  if(!group||group.label!==part){ group=document.createElement('optgroup'); group.label=part; sel.append(group); }
+  group.append(new Option((h%12||12)+':'+mm+(h<12?' am':' pm'), String(h).padStart(2,'0')+':'+mm));
+ }
+});
 u.elements['Date'].min=document.getElementById('date').min;
 let found=null;
 async function manage(data){
@@ -238,7 +249,7 @@ async function manage(data){
 function fill(j){
  const d=j.details;
  document.getElementById('who').textContent=d.Name+' · '+found.ref;
- if(![...us.options].some(o=>o.value===d.Service)) us.add(new Option(d.Service,d.Service));
+ for(const k of ['Service','Time']){ const sel=u.elements[k]; if(![...sel.options].some(o=>o.value===d[k])) sel.add(new Option(d[k],d[k])); }
  for(const k of ['Service','Date','Time','Location','Notes']) u.elements[k].value=d[k];
  for(const el of u.elements) el.disabled=j.closed;
  out.textContent='Status: '+j.status;
