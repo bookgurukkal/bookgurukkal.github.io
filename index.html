@@ -131,7 +131,7 @@ const toggle=()=>birth.hidden=s.value!=='Astrology consultation';
 s.addEventListener('change',toggle);
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{s.value=b.dataset.s;toggle();document.getElementById('book').scrollIntoView()}));
 // Paste your Google Apps Script web app URL between the quotes to switch on direct sending and tracking.
-const ENDPOINT='';
+const ENDPOINT='https://script.google.com/macros/s/AKfycby8fTHaC_9QJFOLuwPreflNS_Km-bRH0Bl4lVRL9VUFcAFClbwEcHCXd5AL415Ia5NlNw/exec';
 const EMAIL='bookgurukkal@gmail.com';
 const result=document.getElementById('result'), send=document.getElementById('send');
 if(ENDPOINT){
