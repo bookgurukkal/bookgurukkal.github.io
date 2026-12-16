@@ -177,7 +177,11 @@ async function doAct(btn,action,extra,okText){
  btn.disabled=true; msg('Saving…');
  try{
   const j=await call(action,extra);
-  if(j.ok){ await load(); msg(okText,true); return; }
+  if(j.ok){
+   await load();
+   const em={sent:' Email sent to the customer.',none:' The customer gave no email address, so no email was sent.',failed:' The email could not be sent, so please let the customer know yourself.'}[j.emailed]||'';
+   msg(okText+em,j.emailed!=='failed'); return;
+  }
   if(j.reason==='passcode'||j.reason==='locked'){ lockUp(REASONS[j.reason]); return; }
   msg(REASONS[j.reason]||'Could not save. Please try again.');
   if(j.reason==='state') await load(), msg(REASONS.state);
