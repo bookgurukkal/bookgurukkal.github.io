@@ -276,16 +276,23 @@ function buildPhoneCodes(){
  document.querySelectorAll('select.pcode').forEach(sel=>{
   const keep=sel.value||'AU';
   sel.replaceChildren();
-  list.forEach(([c,n])=>sel.add(new Option('+'+CALL[c]+' \u00b7 '+n,c)));
-  sel.value=keep;
+  list.forEach(([c,n])=>{ const o=new Option('+'+CALL[c]+' \u00b7 '+n,c); o.dataset.full=o.text; o.dataset.short='+'+CALL[c]; sel.add(o); });
+  sel.value=keep; pcShort(sel);
  });
 }
+// The closed box shows only the code (+61); the open list shows the code and country name.
+function pcShort(sel){ [...sel.options].forEach(o=>{ o.text=o.selected?o.dataset.short:o.dataset.full; }); }
+function pcFull(sel){ [...sel.options].forEach(o=>{ o.text=o.dataset.full; }); }
+document.querySelectorAll('select.pcode').forEach(sel=>{
+ ['mousedown','focus','keydown'].forEach(ev=>sel.addEventListener(ev,()=>pcFull(sel)));
+ ['change','blur'].forEach(ev=>sel.addEventListener(ev,()=>pcShort(sel)));
+});
 document.querySelectorAll('input.pnum').forEach(el=>el.addEventListener('input',()=>checkPhone(el)));
 document.querySelectorAll('select.pcode').forEach(el=>el.addEventListener('change',()=>{ el.dataset.touched='1'; }));
 // Choosing a country sets the phone code to match, until the person picks a code themselves.
 function syncCode(form){
  const pc=form.elements['PhoneCode'], c=ISO[form.elements['Country'].value];
- if(pc&&c&&!pc.dataset.touched&&CALL[c]) pc.value=c;
+ if(pc&&c&&!pc.dataset.touched&&CALL[c]){ pc.value=c; if(document.activeElement!==pc) pcShort(pc); }
 }
 f.elements['Country'].addEventListener('change',()=>syncCode(f));
 function buildCountries(){
