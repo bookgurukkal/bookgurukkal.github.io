@@ -179,8 +179,9 @@ async function doAct(btn,action,extra,okText){
   const j=await call(action,extra);
   if(j.ok){
    await load();
-   const em={sent:' Email sent to the customer.',none:' The customer gave no email address, so no email was sent.',failed:' The email could not be sent, so please let the customer know yourself.'}[j.emailed]||'';
-   msg(okText+em,j.emailed!=='failed'); return;
+   const em={sent:' Email sent to the customer.',none:' The customer gave no email address, so no email was sent.',failed:' The email could not be sent, so please let the customer know yourself.'}
+   if(j.emailed==='failed'&&j.mailError) em.failed+=' (Reason: '+j.mailError+')';
+   msg(okText+(em[j.emailed]||''),j.emailed!=='failed'); return;
   }
   if(j.reason==='passcode'||j.reason==='locked'){ lockUp(REASONS[j.reason]); return; }
   msg(REASONS[j.reason]||'Could not save. Please try again.');
