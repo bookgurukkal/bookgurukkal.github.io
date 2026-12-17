@@ -40,6 +40,10 @@ dd{margin:0;word-break:break-word}
 pre{white-space:pre-wrap;margin:0;font:inherit}
 .act{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .act .f{flex:0 1 190px}
+.act .f:has(select){flex:1 1 280px}
+.flag{background:#fde8c4;color:#8a4b00;border-radius:20px;padding:1px 12px;font-weight:700;font-size:.9rem}
+.act select{width:100%;padding:10px 12px;border:1px solid #d9bd85;border-radius:8px;font:inherit;background:#fff}
+.act .f input+input,.act select+input{margin-top:6px}
 .empty{color:#7a5a3a;padding:6px 2px}
 a{color:var(--kumkum)}
 @media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
@@ -61,12 +65,16 @@ a{color:var(--kumkum)}
  <div id="app" hidden>
   <p class="msg" id="amsg" role="status"></p>
   <div id="bankwarn" class="warn" hidden>Your bank details are not set up in the script yet, so customers are told you will send them. Add them in the Apps Script (BANK) and deploy a new version.</div>
+  <h2 id="h-cancels" hidden>Cancellation requests <span class="n" id="n4">0</span></h2>
+  <div id="cancels"></div>
   <h2>Pending requests <span class="n" id="n1">0</span></h2>
   <div id="pending"></div>
   <h2>Payment pending <span class="n" id="n2">0</span></h2>
   <div id="awaiting"></div>
   <h2>Payment received <span class="n" id="n3">0</span></h2>
   <div id="paid"></div>
+  <h2>Cancelled <span class="n" id="n5">0</span></h2>
+  <div id="cancelled"></div>
  </div>
 </main>
 <script>
@@ -76,7 +84,8 @@ let code='';
 try{ code=sessionStorage.getItem('pc')||''; }catch(e){}
 
 const REASONS={setup:'The passcode is not set up in the Apps Script yet.',passcode:'Wrong passcode.',locked:'Too many wrong tries. Please wait 15 minutes.',
- missing:'That booking was not found.',state:'That booking has already been updated. Refreshing.',amount:'Enter an amount above 0, for example 150 or 120.50.'};
+ missing:'That booking was not found.',state:'That booking has already been updated. Refreshing.',amount:'Enter an amount above 0, for example 150 or 120.50.',reason:'Please choose a reason first.',refund:'Enter a refund amount from 0 up to the amount paid.'};
+let DECLINE=['Not available on that date or time','Outside the service area','Service not offered for these details','Details incomplete or unclear','Duplicate request','Other'];
 
 async function call(action,extra){
  const d=new URLSearchParams({action,Passcode:code,...extra});
@@ -113,17 +122,25 @@ function details(o){
  row(dl,'Changes',o['Changes']?pre(o['Changes']):'');
  row(dl,'Requested',o['Received']);
  if(o['Accepted on']) row(dl,'Accepted',o['Accepted on']);
+ if(o['Payment reported on']) row(dl,'Customer reported payment',o['Payment reported on']);
  if(o['Paid on']) row(dl,'Paid',o['Paid on']);
+ if(o['Decline reason']) row(dl,'Decline reason',o['Decline reason']);
+ if(o['Cancel reason']) row(dl,'Cancel reason',o['Cancel reason']+' ('+o['Cancel requested on']+')');
+ if(o['Cancelled on']) row(dl,'Cancelled',o['Cancelled on']);
+ if(o['Refund amount']) row(dl,'Refund','A$'+o['Refund amount']+' · '+o['Payment status']+(o['Refund sent on']?' on '+o['Refund sent on']:''));
  return dl;
 }
 
 function card(o,kind){
- const d=el('details','', 'card '+(kind==='awaiting'?'due':kind==='paid'?'done':''));
- d.open=kind!=='paid';
+ const d=el('details','', 'card '+(kind==='awaiting'||kind==='cancels'||(kind==='cancelled'&&o['Payment status']==='Refund due')?'due':kind==='paid'?'done':''));
+ d.open=kind!=='paid'&&kind!=='cancelledDone';
  const s=el('summary');
  const who=o['Name']||'(no name)';
  s.append(el('b',who),el('span',o['Service']),el('span',o['Date']+(o['Time']?' '+o['Time']:''),'ref'),el('span',o['Request number'],'ref'));
- if(kind!=='pending') s.append(el('span','A$'+o['Amount agreed'],'amt'));
+ if(kind==='awaiting'&&o['Payment status']==='Payment reported') s.append(el('span','Customer says they have paid','flag'));
+ if(kind==='cancels') s.append(el('span',o['Refund requested']==='Yes'?'Refund requested':'No payment made','flag'));
+ if(kind==='cancelled'&&o['Payment status']==='Refund due') s.append(el('span','Refund to send','flag'));
+ if(kind!=='pending'&&o['Amount agreed']) s.append(el('span','A$'+o['Amount agreed'],'amt'));
  else if(o['Status']==='Change requested') s.append(el('span','Customer changed details','amt'));
  d.append(s);
  const body=el('div',undefined,'body'); body.append(details(o)); d.append(body);
@@ -134,14 +151,39 @@ function card(o,kind){
   inp.value=o['Jathagam price']||''; inp.placeholder='e.g. 150'; lab.htmlFor='amt-'+o['Request number']; inp.id=lab.htmlFor; f.append(lab,inp);
   const ok=el('button','Accept','btn'); ok.type='button';
   const no=el('button','Decline','btn alt'); no.type='button';
+  const rf=el('div',undefined,'f'); const rl=el('label','Reason to decline'); const rs=el('select'); rs.id='dr-'+o['Request number']; rl.htmlFor=rs.id;
+  rs.append(new Option('Choose a reason…',''),...DECLINE.map(x=>new Option(x,x)));
+  const rn=el('input'); rn.placeholder='Optional note to the customer'; rn.maxLength=300; rn.setAttribute('aria-label','Optional note');
+  rf.append(rl,rs,rn);
   ok.onclick=()=>doAct(ok,'admin_accept',{ref:o['Request number'],Amount:inp.value.trim().replace(/^A?\$/,'')},'Accepted '+o['Request number']+'.');
-  no.onclick=()=>{ if(confirm('Decline the request from '+who+'?')) doAct(no,'admin_decline',{ref:o['Request number']},'Declined '+o['Request number']+'.'); };
-  act.append(f,ok,no); body.append(act);
+  no.onclick=()=>{ if(!rs.value){ msg(REASONS.reason); rs.focus(); return; }
+   if(confirm('Decline the request from '+who+'?')) doAct(no,'admin_decline',{ref:o['Request number'],Reason:rs.value,ReasonNote:rn.value.trim()},'Declined '+o['Request number']+'.'); };
+  act.append(f,ok); body.append(act);
+  const act2=el('div',undefined,'act'); act2.append(rf,no); body.append(act2);
  }
  if(kind==='awaiting'){
   const act=el('div',undefined,'act');
   const b=el('button','Payment received','btn ok'); b.type='button';
   b.onclick=()=>{ if(confirm('Mark A$'+o['Amount agreed']+' from '+who+' as received?')) doAct(b,'admin_paid',{ref:o['Request number']},'Marked '+o['Request number']+' as paid.'); };
+  act.append(b); body.append(act);
+ }
+
+ if(kind==='cancels'){
+  const act=el('div',undefined,'act'); let inp=null;
+  if(o['Refund requested']==='Yes'){
+   const f=el('div',undefined,'f'); const lab=el('label','Refund amount (A$, up to '+o['Amount agreed']+')'); inp=el('input'); inp.inputMode='decimal'; inp.id='rf-'+o['Request number']; lab.htmlFor=inp.id;
+   inp.value=o['Amount agreed']; f.append(lab,inp); act.append(f);
+  }
+  const ok=el('button','Accept cancellation','btn'); ok.type='button';
+  const no=el('button','Keep the booking','btn alt'); no.type='button';
+  ok.onclick=()=>{ if(confirm('Cancel the booking for '+who+(inp?' and refund A$'+(inp.value||'0'):'')+'?')) doAct(ok,'admin_cancel_accept',{ref:o['Request number'],Refund:inp?inp.value.trim().replace(/^A?\$/,''):''},'Cancelled '+o['Request number']+'.'); };
+  no.onclick=()=>{ if(confirm('Do not cancel; keep the booking for '+who+'?')) doAct(no,'admin_cancel_reject',{ref:o['Request number']},'Kept '+o['Request number']+' as it was.'); };
+  act.append(ok,no); body.append(act);
+ }
+ if(kind==='cancelled'&&o['Payment status']==='Refund due'){
+  const act=el('div',undefined,'act');
+  const b=el('button','Refund sent','btn ok'); b.type='button';
+  b.onclick=()=>{ if(confirm('Mark the A$'+o['Refund amount']+' refund to '+who+' as sent?')) doAct(b,'admin_refunded',{ref:o['Request number']},'Marked the refund for '+o['Request number']+' as sent.'); };
   act.append(b); body.append(act);
  }
  return d;
@@ -157,7 +199,7 @@ function msg(text,good){ const m=$('amsg'); m.textContent=text||''; m.className=
 
 async function load(){
  // keep any amounts already typed
- const typed={}; document.querySelectorAll('#pending input').forEach(i=>{ if(i.value) typed[i.dataset.ref]=i.value; });
+ const typed={}; document.querySelectorAll('#pending input[data-ref]').forEach(i=>{ if(i.value) typed[i.dataset.ref]=i.value; });
  let j;
  try{ j=await call('admin_list'); }catch(e){ msg('Could not reach the booking sheet. Check your internet and press Refresh.'); return false; }
  if(!j.ok){
@@ -167,9 +209,14 @@ async function load(){
  $('bankwarn').hidden=!!j.bankSet;
  fill('pending',j.pending,'pending','No requests are waiting.');
  fill('awaiting',j.awaiting,'awaiting','Nothing is waiting for payment.');
+ if(j.declineReasons) DECLINE=j.declineReasons;
+ fill('cancels',j.cancels,'cancels','');
+ $('h-cancels').hidden=!j.cancels.length;
  fill('paid',j.paid,'paid','No payments recorded yet.');
+ fill('cancelled',j.cancelled,'cancelled','Nothing cancelled.');
+ $('n4').textContent=j.cancels.length; $('n5').textContent=j.cancelled.length;
  $('n1').textContent=j.pending.length; $('n2').textContent=j.awaiting.length; $('n3').textContent=j.paid.length;
- document.querySelectorAll('#pending input').forEach(i=>{ if(typed[i.dataset.ref]) i.value=typed[i.dataset.ref]; });
+ document.querySelectorAll('#pending input[data-ref]').forEach(i=>{ if(typed[i.dataset.ref]) i.value=typed[i.dataset.ref]; });
  return true;
 }
 
