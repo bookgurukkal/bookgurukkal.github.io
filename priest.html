@@ -104,7 +104,7 @@ function details(o){
  row(dl,'Mode',o['Mode']);
  row(dl,'Where',[o['Location'],o['Postcode'],o['Country']].filter(Boolean).join(', '));
  if(o['Jathagam type']){
-  row(dl,'Jathagam',o['Jathagam type']+(o['Palangal']==='Yes'?' with Palangal':' only')+(o['Jathagam price']?' · A$'+o['Jathagam price']:''));
+  row(dl,'Jathagam',o['Jathagam type']+((o['Predictions']||o['Palangal'])==='Yes'?' with Predictions':' only')+(o['Jathagam price']?' · A$'+o['Jathagam price']:''));
   row(dl,'Birth details',pre(o['Jathagam details']));
  } else if(o['Birth date']||o['Birth place']){
   row(dl,'Birth',[o['Birth date'],o['Birth time'],o['Birth place']].filter(Boolean).join(' · '));
