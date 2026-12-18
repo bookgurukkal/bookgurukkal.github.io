@@ -185,7 +185,7 @@ const TABS=[
  {key:'awaiting',title:'Awaiting payment',tc:'amber',hint:'Select a booking on the left to see its details.'},
  {key:'paid',title:'Confirmed bookings',tc:'grn',hint:'Select a booking on the left to see its details.'},
  {key:'cr',title:'Cancellations and declines',tc:'red',hint:'Select a request on the left to see its details.'},
- {key:'done',title:'Completed bookings',tc:'done',hint:'Pujas and bookings whose date has passed.'}];
+ {key:'done',title:'Completed bookings',tc:'done',hint:'Bookings whose date has passed, with their final status.'}];
 const KINDLABEL={pending:'Awaiting acceptance',awaiting:'Awaiting payment',paid:'Confirmed booking',done:'Completed booking'};
 let DATA={}, TAB='pending', SELS={}, SHOWN=null;
 
@@ -194,7 +194,9 @@ const aud=n=>'A$'+n.toFixed(2);
 function received(o){ return o['Paid on']?num(o['Amount agreed']):0; }
 function refunded(o){ return o['Payment status']==='Refunded'?num(o['Refund amount']):0; }
 function isCancelReq(o){ return o['Status']==='Cancellation requested'; }
+const isCx=(o,key)=>key==='cr'||isCancelReq(o)||(key==='done'&&o['Status']!=='Accepted');
 function crStatus(o){
+ if(o['Status']==='Accepted') return ['Completed','s-ok'];
  if(isCancelReq(o)) return o['Refund requested']==='Yes'?['Refund requested','s-req']:['Cancellation requested','s-req'];
  if(o['Status']==='Declined') return ['Declined','s-dec'];
  if(o['Payment status']==='Refund due') return ['Refund confirmed - to send','s-send'];
@@ -205,13 +207,13 @@ function itemKind(o,key){
  if(key==='cr') return o['Payment status']==='Refund due'?'cancelled':(o['Status']==='Declined'?'declined':'cancelledDone');
  return (key==='pending'&&isCancelReq(o))?'cancels':key;
 }
-function itemLabel(o,key){ return (key==='cr'||isCancelReq(o))?crStatus(o)[0]:KINDLABEL[key]; }
+function itemLabel(o,key){ return (isCx(o,key)||key==='done')?crStatus(o)[0]:KINDLABEL[key]; }
 function fullName(o){ const n=[o['First name'],o['Last name']].filter(Boolean).join(' '); return n||o['Name']||'(no name)'; }
 
 function tile(o,key,tc,i){
  const t=el('button',undefined,'tile t-'+tc); t.type='button'; t.dataset.ref=o['Request number'];
  const l1=el('div',undefined,'l1'); l1.append(el('b',(i+1)+'. '+fullName(o)));
- if(key==='cr'||isCancelReq(o)){ const [txt,cls]=crStatus(o); l1.append(el('span',txt,'st '+cls)); }
+ if(isCx(o,key)||key==='done'){ const [txt,cls]=crStatus(o); l1.append(el('span',txt,'st '+cls)); }
  t.append(l1,el('div',o['Service'],'l2'));
  const l3=el('div',undefined,'l3'); if(key!=='cr') l3.append(el('span',o['Date']+(o['Time']?' '+o['Time']:''))); l3.append(el('span',o['Request number']));
  if(key==='awaiting'&&o['Payment status']==='Payment reported') l3.append(el('span','Says paid','flag'));
@@ -220,7 +222,7 @@ function tile(o,key,tc,i){
  const m=el('div',undefined,'money');
  m.append(el('span','Agreed '+aud(num(o['Amount agreed']))));
  const rc=el('span','Received '); rc.append(el('b',aud(received(o)))); m.append(rc);
- if((key==='cr'||isCancelReq(o))&&(o['Refund amount']||o['Refund requested']==='Yes')){
+ if(isCx(o,key)&&(o['Refund amount']||o['Refund requested']==='Yes')){
   const rf=el('span','Refunded '); rf.append(el('i',aud(refunded(o)))); m.append(rf);
   if(o['Payment status']==='Refund due') m.append(el('span','('+aud(num(o['Refund amount']))+' to send)'));
  }
@@ -267,7 +269,7 @@ function showPane(scroll){
   const mb=el('div',undefined,'money-box');
   const box=(t,v)=>{ const d=el('div',t); d.append(el('b',v)); mb.append(d); };
   box('Amount agreed',aud(num(f.o['Amount agreed']))); box('Amount received',aud(received(f.o)));
-  if((f.key==='cr'||isCancelReq(f.o))&&(f.o['Refund amount']||f.o['Refund requested']==='Yes')){ box('Amount refunded',aud(refunded(f.o))); if(f.o['Payment status']==='Refund due') box('Refund to send',aud(num(f.o['Refund amount']))); }
+  if(isCx(f.o,f.key)&&(f.o['Refund amount']||f.o['Refund requested']==='Yes')){ box('Amount refunded',aud(refunded(f.o))); if(f.o['Payment status']==='Refund due') box('Refund to send',aud(num(f.o['Refund amount']))); }
   pane.append(mb,pane_(f.o,f.kind));
  }
  if(scroll){ pane.scrollIntoView({behavior:'smooth',block:'start'}); try{ pane.focus({preventScroll:true}); }catch(e){} }
