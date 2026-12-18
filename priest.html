@@ -12,7 +12,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,-
 header{background:#4d0b08;color:#ffe3a3;border-bottom:4px solid var(--turmeric);padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 header h1{font-size:1.25rem;margin:0;flex:1 1 auto}
 header button{background:transparent;border:1px solid var(--turmeric);color:#ffe3a3;border-radius:20px;padding:6px 16px;font:inherit;cursor:pointer}
-main{max-width:980px;margin:0 auto;padding:18px}
+main{max-width:1240px;margin:0 auto;padding:18px}
 h2{color:var(--kumkum);margin:30px 0 10px;font-size:1.3rem}
 h2 .n{background:var(--turmeric);color:var(--ink);border-radius:20px;padding:1px 12px;font-size:1rem;margin-left:6px}
 .box{background:#fff;border:1px solid var(--line);border-top:5px solid var(--kumkum);border-radius:12px;padding:20px;box-shadow:0 8px 22px rgba(120,50,10,.1)}
@@ -23,6 +23,7 @@ button.btn{background:var(--turmeric);color:var(--ink);border:0;border-radius:30
 button.btn.alt{background:#fff;border:1.5px solid var(--kumkum);color:var(--kumkum)}
 button.btn.ok{background:var(--ok);color:#fff}
 button:disabled{opacity:.55;cursor:default}
+#amsg{position:sticky;top:0;z-index:5;background:var(--cream);padding:4px 0}
 .msg{margin:12px 0 0;min-height:1.4em;color:var(--kumkum);font-weight:600}
 .msg.good{color:var(--ok)}
 .warn{background:#fff4d6;border:1.5px solid var(--turmeric);border-radius:10px;padding:10px 14px;margin:0 0 14px}
@@ -44,14 +45,34 @@ pre{white-space:pre-wrap;margin:0;font:inherit}
 .flag{background:#fde8c4;color:#8a4b00;border-radius:20px;padding:1px 12px;font-weight:700;font-size:.9rem}
 .act select{width:100%;padding:10px 12px;border:1px solid #d9bd85;border-radius:8px;font:inherit;background:#fff}
 .act .f input+input,.act select+input{margin-top:6px}
-.grp{margin:20px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fffaf0}
-.grp>h2{margin:0;padding:10px 16px;background:linear-gradient(#9c1f15,#7d150d);color:#ffe3a3;font-size:1.1rem;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:3px solid var(--turmeric)}
-.grp>h2 .n{margin:0;background:var(--turmeric);color:var(--ink)}
-.grp>h2 small{font-weight:400;font-size:.85rem;opacity:.85;margin-left:8px}
-.grp .gbody{padding:12px 12px 2px}
-.grp.zero>h2{opacity:.7}
-.grp.zero .gbody{padding:0 12px}
-.grp.zero .empty{margin:8px 0;font-size:.95rem}
+.shell{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:16px;align-items:start;margin-top:14px}
+.list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 130px);position:sticky;top:10px}
+.cat{position:sticky;top:0;z-index:2;margin:0;padding:9px 14px;color:#fff;font-size:1rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.cat.green{background:#1f6b2a}.cat.red{background:#8c1b12}
+.cat .n{background:#fff;color:var(--ink);border-radius:20px;padding:0 10px;font-size:.9rem}
+.sub{margin:0;padding:6px 14px;font-size:.8rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;display:flex;justify-content:space-between}
+.green+.cat-body .sub,.cat-body.green .sub{background:#e6f3e6;color:#1f5b27}
+.cat-body.red .sub{background:#fbe6e3;color:#7d150d}
+.tile{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0e2c0;border-left:5px solid transparent;padding:9px 14px;font:inherit;color:inherit;cursor:pointer}
+.tile:hover{background:#fff8e6}
+.tile.sel{background:#fff0c9}
+.cat-body.green .tile.sel{border-left-color:#1f6b2a}.cat-body.red .tile.sel{border-left-color:#8c1b12}
+.tile .l1{display:flex;gap:8px;justify-content:space-between}
+.tile .l1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .amt{font-weight:700;color:var(--kumkum);white-space:nowrap}
+.tile .l2{font-size:.9rem;color:#4a3320;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .l3{font-size:.8rem;color:#7a5a3a;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tile .flag{font-size:.75rem;padding:0 8px}
+.pane{scroll-margin-top:44px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--turmeric);border-radius:12px;padding:16px 18px;min-height:260px;outline:none}
+.pane.green{border-top-color:#1f6b2a}.pane.red{border-top-color:#8c1b12}
+.pane h3{margin:0;font-size:1.25rem;color:var(--kumkum)}
+.pane .kind{display:inline-block;margin:6px 0 0;padding:2px 12px;border-radius:20px;font-weight:700;font-size:.85rem;color:#fff;background:#1f6b2a}
+.pane.red .kind{background:#8c1b12}
+.pane .hint{color:#7a5a3a;margin:60px 10px;text-align:center}
+.pane .body{padding:0;border:0}
+.gap-s{height:4px}
+@media(max-width:820px){.shell{grid-template-columns:1fr}.list{position:static;max-height:52vh}.pane{min-height:0}}
+.empty{margin:8px 0;font-size:.95rem}
 .empty{color:#7a5a3a;padding:6px 2px}
 a{color:var(--kumkum)}
 @media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
@@ -73,7 +94,10 @@ a{color:var(--kumkum)}
  <div id="app" hidden>
   <p class="msg" id="amsg" role="status"></p>
   <div id="bankwarn" class="warn" hidden>Your bank details are not set up in the script yet, so customers are told you will send them. Add them in the Apps Script (BANK) and deploy a new version.</div>
-  <div id="groups"></div>
+  <div class="shell">
+   <nav class="list" id="list" aria-label="Requests"></nav>
+   <section class="pane" id="pane" aria-live="polite" tabindex="-1"></section>
+  </div>
  </div>
 </main>
 <script>
@@ -130,38 +154,68 @@ function details(o){
  return dl;
 }
 
-const GROUPS=[
- ['refunds','Refund requests','Customer has paid and wants to cancel','cancels','No refund requests.'],
- ['cancels','Cancellation requests','No payment made yet','cancels','No cancellation requests.'],
- ['pending','Awaiting acceptance','Enter the agreed amount and accept','pending','No requests are waiting.'],
- ['awaiting','Awaiting payment','Accepted, money not confirmed yet','awaiting','Nothing is waiting for payment.'],
- ['refundDue','Refunds to send','Cancelled, send the money by hand','cancelled','No refunds to send.'],
- ['paid','Payment received','Confirmed bookings','paid','No payments recorded yet.'],
- ['cancelled','Cancelled','Including refunds already sent','cancelledDone','Nothing cancelled.'],
- ['declined','Declined','Requests you declined','declined','Nothing declined.']];
-function buildGroups(){
- const g=$('groups'); g.replaceChildren();
- GROUPS.forEach(([key,title,sub])=>{
-  const sec=el('section',undefined,'grp zero'); sec.id='g-'+key;
-  const h=el('h2'); const t=el('span',title); t.append(el('small',sub)); h.append(t,el('span','0','n')); h.lastChild.id='n-'+key;
-  const b=el('div',undefined,'gbody'); b.id=key; sec.append(h,b); g.append(sec);
- });
+const CATS=[
+ {title:'Bookings',cls:'green',groups:[['pending','Awaiting acceptance','pending'],['awaiting','Awaiting payment','awaiting'],['paid','Payment received','paid']]},
+ {title:'Cancellations and declines',cls:'red',groups:[['cancels','Cancellation requests','cancels'],['refunds','Payment refund requests','cancels'],['refundsDone','Refunds confirmed','refundsDone'],['cancelled','Cancelled','cancelledDone'],['declined','Declines','declined']]}];
+const KINDLABEL={pending:'Awaiting acceptance',awaiting:'Awaiting payment',paid:'Payment received',cancels:'Cancellation request',refunds:'Payment refund request',refundsDone:'Refund confirmed',cancelled:'Cancelled',declined:'Declined'};
+let DATA={}, SEL=null, SHOWN=null;
+
+function kindOf(o,key,k){ return key==='refundsDone'?(o['Payment status']==='Refund due'?'cancelled':'cancelledDone'):k; }
+
+function tile(o,key,k){
+ const t=el('button',undefined,'tile'); t.type='button'; t.dataset.ref=o['Request number'];
+ const l1=el('div',undefined,'l1'); l1.append(el('b',o['Name']||'(no name)'));
+ const money=o['Amount agreed']&&key!=='pending'?'A$'+o['Amount agreed']:'';
+ if(money) l1.append(el('span',money,'amt'));
+ const l2=el('div',o['Service'],'l2');
+ const l3=el('div',undefined,'l3'); l3.append(el('span',o['Date']+(o['Time']?' '+o['Time']:'')),el('span',o['Request number']));
+ if(key==='awaiting'&&o['Payment status']==='Payment reported') l3.append(el('span','Says paid','flag'));
+ if(key==='pending'&&o['Status']==='Change requested') l3.append(el('span','Changed details','flag'));
+ if(key==='refunds') l3.append(el('span','Refund requested','flag'));
+ if(key==='refundsDone') l3.append(el('span',o['Payment status']==='Refund due'?'To send':'Sent','flag'));
+ if(key==='declined'&&o['Decline reason']) l3.append(el('span',o['Decline reason']));
+ t.append(l1,l2,l3);
+ t.onclick=()=>select(o['Request number']);
+ return t;
 }
-function card(o,kind){
- const d=el('details','', 'card '+(kind==='awaiting'||kind==='cancels'||kind==='cancelled'?'due':kind==='paid'?'done':''));
- d.open=false;
- const s=el('summary');
+
+function renderList(){
+ const list=$('list'); const top=list.scrollTop; list.replaceChildren();
+ CATS.forEach(c=>{
+  const total=c.groups.reduce((n,g)=>n+(DATA[g[0]]||[]).length,0);
+  const h=el('div',undefined,'cat '+c.cls); h.append(el('span',c.title),el('span',String(total),'n')); list.append(h);
+  const body=el('div',undefined,'cat-body '+c.cls);
+  c.groups.forEach(([key,title,k])=>{
+   const items=DATA[key]||[];
+   const s=el('div',undefined,'sub'); s.append(el('span',title),el('span',String(items.length))); s.lastChild.id='n-'+key; body.append(s);
+   if(!items.length){ const e=el('p','Nothing here.','empty'); e.style.padding='2px 14px'; body.append(e); }
+   items.forEach(o=>{ const t=tile(o,key,k); if(o['Request number']===SEL) { t.classList.add('sel'); t.setAttribute('aria-current','true'); } body.append(t); });
+  });
+  list.append(body);
+ });
+ list.scrollTop=top;
+}
+
+function findItem(ref){
+ for(const c of CATS) for(const [key,,k] of c.groups){ const o=(DATA[key]||[]).find(x=>x['Request number']===ref); if(o) return {o,key,kind:kindOf(o,key,k),cls:c.cls}; }
+ return null;
+}
+
+function showPane(scroll){
+ const pane=$('pane'); const f=SEL&&findItem(SEL);
+ if(!f){ SEL=null; SHOWN=null; pane.className='pane'; pane.replaceChildren(el('p','Select a request on the left to see its details and options.','hint')); return; }
+ const sig=f.o['Request number']+'|'+f.key;
+ if(SHOWN!==sig){
+  SHOWN=sig; pane.className='pane '+f.cls; pane.replaceChildren();
+  pane.append(el('h3',f.o['Name']||'(no name)'),el('span',KINDLABEL[f.key],'kind'),pane_(f.o,f.kind));
+ }
+ if(scroll){ pane.scrollIntoView({behavior:'smooth',block:'start'}); try{ pane.focus({preventScroll:true}); }catch(e){} }
+}
+function select(ref){ SEL=ref; renderList(); showPane(matchMedia('(max-width:820px)').matches); }
+
+function pane_(o,kind){
  const who=o['Name']||'(no name)';
- s.append(el('b',who),el('span',o['Service']),el('span',o['Date']+(o['Time']?' '+o['Time']:''),'ref'),el('span',o['Request number'],'ref'));
- if(kind==='awaiting'&&o['Payment status']==='Payment reported') s.append(el('span','Customer says they have paid','flag'));
- if(kind==='cancels') s.append(el('span',o['Refund requested']==='Yes'?'Refund requested':'No payment made','flag'));
- if(kind==='cancelled') s.append(el('span','Refund to send','flag'));
- if(kind==='cancelledDone'&&o['Payment status']) s.append(el('span',o['Payment status'],'ref'));
- if(kind==='declined'&&o['Decline reason']) s.append(el('span',o['Decline reason'],'ref'));
- if(kind!=='pending'&&o['Amount agreed']) s.append(el('span','A$'+o['Amount agreed'],'amt'));
- else if(o['Status']==='Change requested') s.append(el('span','Customer changed details','amt'));
- d.append(s);
- const body=el('div',undefined,'body'); body.append(details(o)); d.append(body);
+ const body=el('div',undefined,'body'); body.append(details(o));
 
  if(kind==='pending'){
   const act=el('div',undefined,'act');
@@ -204,23 +258,14 @@ function card(o,kind){
   b.onclick=()=>{ if(confirm('Mark the A$'+o['Refund amount']+' refund to '+who+' as sent?')) doAct(b,'admin_refunded',{ref:o['Request number']},'Marked the refund for '+o['Request number']+' as sent.'); };
   act.append(b); body.append(act);
  }
- return d;
-}
-
-function fill(id,list,kind,none){
- const box=$(id); box.replaceChildren();
- if(!list.length) box.append(el('p',none,'empty'));
- list.forEach(o=>box.append(card(o,kind)));
- $('n-'+id).textContent=list.length; $('g-'+id).classList.toggle('zero',!list.length);
+ return body;
 }
 
 function msg(text,good){ const m=$('amsg'); m.textContent=text||''; m.className='msg'+(good?' good':''); }
 
 async function load(){
- if(!$('groups').children.length) buildGroups();
  // keep any amounts already typed
- const typed={}; document.querySelectorAll('#pending input[data-ref]').forEach(i=>{ if(i.value) typed[i.dataset.ref]=i.value; });
- let j;
+  let j;
  try{ j=await call('admin_list'); }catch(e){ msg('Could not reach the booking sheet. Check your internet and press Refresh.'); return false; }
  if(!j.ok){
   if(j.reason==='passcode'||j.reason==='locked'||j.reason==='setup'){ lockUp(REASONS[j.reason]); return false; }
@@ -228,8 +273,10 @@ async function load(){
  }
  $('bankwarn').hidden=!!j.bankSet;
  if(j.declineReasons) DECLINE=j.declineReasons;
- GROUPS.forEach(([key,,,kind,none])=>fill(key,j[key]||[],kind,none));
- document.querySelectorAll('#pending input[data-ref]').forEach(i=>{ if(typed[i.dataset.ref]) i.value=typed[i.dataset.ref]; });
+ const hasRefund=o=>Number(o['Refund amount'])>0;
+ DATA={pending:j.pending,awaiting:j.awaiting,paid:j.paid,cancels:j.cancels,refunds:j.refunds,
+  refundsDone:[...j.refundDue,...j.cancelled.filter(hasRefund)],cancelled:j.cancelled.filter(o=>!hasRefund(o)),declined:j.declined};
+ renderList(); showPane(false);
  return true;
 }
 
