@@ -370,9 +370,15 @@ async function enter(){
  $('open').disabled=false;
  if(!j.ok){ lockUp(REASONS[j.reason]||'Could not open.'); return; }
  try{ sessionStorage.setItem('pc',code); }catch(e){}
- $('login').hidden=true; $('app').hidden=false; $('refresh').hidden=false; $('lock').hidden=false; $('lmsg').textContent='';
+ lastAct=Date.now(); $('login').hidden=true; $('app').hidden=false; $('refresh').hidden=false; $('lock').hidden=false; $('lmsg').textContent='';
  await load();
 }
+// Locks itself after 5 minutes without any activity (also after the computer has been asleep).
+const IDLE_MS=5*60*1000; let lastAct=Date.now();
+['pointerdown','keydown','touchstart','wheel','scroll','input'].forEach(ev=>addEventListener(ev,()=>{ lastAct=Date.now(); },{passive:true,capture:true}));
+function idleCheck(){ if(!$('app').hidden && Date.now()-lastAct>IDLE_MS) lockUp('Locked after 5 minutes without activity. Please enter the passcode again.'); }
+setInterval(idleCheck,5000);
+document.addEventListener('visibilitychange',idleCheck);
 $('login').addEventListener('submit',e=>{ e.preventDefault(); code=$('code').value; enter(); });
 $('refresh').onclick=async()=>{ msg('Refreshing…'); if(await load()) msg('Updated.',true); };
 $('lock').onclick=()=>lockUp('Locked.');
