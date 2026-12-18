@@ -46,17 +46,24 @@ pre{white-space:pre-wrap;margin:0;font:inherit}
 .act select{width:100%;padding:10px 12px;border:1px solid #d9bd85;border-radius:8px;font:inherit;background:#fff}
 .act .f input+input,.act select+input{margin-top:6px}
 .shell{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:16px;align-items:start;margin-top:14px}
-.list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 130px);position:sticky;top:10px}
+.list{scroll-padding-top:48px;scroll-padding-bottom:12px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 130px);position:sticky;top:10px}
 .cat{position:sticky;top:0;z-index:2;margin:0;padding:9px 14px;color:#fff;font-size:1rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.cat.green{background:#1f6b2a}.cat.red{background:#8c1b12}
+.cat.green{background:#4d0b08;color:#ffe3a3}.cat.red{background:#8c1b12}
 .cat .n{background:#fff;color:var(--ink);border-radius:20px;padding:0 10px;font-size:.9rem}
 .sub{margin:0;padding:6px 14px;font-size:.8rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;display:flex;justify-content:space-between}
-.green+.cat-body .sub,.cat-body.green .sub{background:#e6f3e6;color:#1f5b27}
-.cat-body.red .sub{background:#fbe6e3;color:#7d150d}
+.sub.rely{background:linear-gradient(90deg,#8c1b12,#c0392b 60%,#e9a319);color:#fff}
+.sub.amber{background:#f6d77a;color:#5a3b00}
+.sub.grn{background:#1f6b2a;color:#fff}
+.tile.t-rely{background:#fff0c9}.tile.t-amber{background:#fffaea}.tile.t-grn{background:#f2faf2}.tile.t-red{background:#fff}
+.tile.t-rely{border-left-color:#c0392b}.tile.t-amber{border-left-color:#e9a319}.tile.t-grn{border-left-color:#1f6b2a}.tile.t-red{border-left-color:#8c1b12}
+.tile.sel{filter:brightness(.94);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.tile .money{font-size:.82rem;color:#4a3320;display:flex;gap:12px;flex-wrap:wrap}
+.tile .money b{color:#1f6b2a}.tile .money i{font-style:normal;color:#8c1b12;font-weight:700}
+.st{border-radius:20px;padding:0 9px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.st.s-req{background:#fde8c4;color:#8a4b00}.st.s-send{background:#f6d77a;color:#5a3b00}.st.s-ok{background:#dff1df;color:#1f5b27}.st.s-no{background:#ece3d6;color:#5a4630}.st.s-dec{background:#f7d4d0;color:#7d150d}
 .tile{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0e2c0;border-left:5px solid transparent;padding:9px 14px;font:inherit;color:inherit;cursor:pointer}
 .tile:hover{background:#fff8e6}
 .tile.sel{background:#fff0c9}
-.cat-body.green .tile.sel{border-left-color:#1f6b2a}.cat-body.red .tile.sel{border-left-color:#8c1b12}
 .tile .l1{display:flex;gap:8px;justify-content:space-between}
 .tile .l1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .amt{font-weight:700;color:var(--kumkum);white-space:nowrap}
@@ -64,10 +71,12 @@ pre{white-space:pre-wrap;margin:0;font:inherit}
 .tile .l3{font-size:.8rem;color:#7a5a3a;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tile .flag{font-size:.75rem;padding:0 8px}
 .pane{scroll-margin-top:44px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--turmeric);border-radius:12px;padding:16px 18px;min-height:260px;outline:none}
-.pane.green{border-top-color:#1f6b2a}.pane.red{border-top-color:#8c1b12}
+.pane.rely{border-top-color:#c0392b}.pane.amber{border-top-color:#e9a319}.pane.grn{border-top-color:#1f6b2a}.pane.red{border-top-color:#8c1b12}
 .pane h3{margin:0;font-size:1.25rem;color:var(--kumkum)}
-.pane .kind{display:inline-block;margin:6px 0 0;padding:2px 12px;border-radius:20px;font-weight:700;font-size:.85rem;color:#fff;background:#1f6b2a}
-.pane.red .kind{background:#8c1b12}
+.pane .kind{display:inline-block;margin:6px 0 0;padding:2px 12px;border-radius:20px;font-weight:700;font-size:.85rem;color:#fff;background:#c0392b}
+.pane.amber .kind{background:#e9a319;color:#2b1a10}.pane.grn .kind{background:#1f6b2a}.pane.red .kind{background:#8c1b12}
+.pane .money-box{display:flex;gap:10px 22px;flex-wrap:wrap;margin:12px 0 2px;padding:10px 14px;background:#fff8e6;border:1px solid var(--line);border-radius:10px}
+.pane .money-box div{font-size:.85rem;color:#6b4a2a}.pane .money-box b{display:block;font-size:1.1rem;color:var(--ink)}
 .pane .hint{color:#7a5a3a;margin:60px 10px;text-align:center}
 .pane .body{padding:0;border:0}
 .gap-s{height:4px}
@@ -155,26 +164,48 @@ function details(o){
 }
 
 const CATS=[
- {title:'Bookings',cls:'green',groups:[['pending','Awaiting acceptance','pending'],['awaiting','Awaiting payment','awaiting'],['paid','Payment received','paid']]},
- {title:'Cancellations and declines',cls:'red',groups:[['cancels','Cancellation requests','cancels'],['refunds','Payment refund requests','cancels'],['refundsDone','Refunds confirmed','refundsDone'],['cancelled','Cancelled','cancelledDone'],['declined','Declines','declined']]}];
-const KINDLABEL={pending:'Awaiting acceptance',awaiting:'Awaiting payment',paid:'Payment received',cancels:'Cancellation request',refunds:'Payment refund request',refundsDone:'Refund confirmed',cancelled:'Cancelled',declined:'Declined'};
+ {title:'Bookings',cls:'green',groups:[['pending','Awaiting acceptance','pending','rely'],['awaiting','Awaiting payment','awaiting','amber'],['paid','Confirmed bookings','paid','grn']]},
+ {title:'Cancellations and declines',cls:'red',flat:true,groups:[['cr','','cr','red']]}];
+const KINDLABEL={pending:'Awaiting acceptance',awaiting:'Awaiting payment',paid:'Confirmed booking'};
 let DATA={}, SEL=null, SHOWN=null;
 
-function kindOf(o,key,k){ return key==='refundsDone'?(o['Payment status']==='Refund due'?'cancelled':'cancelledDone'):k; }
+const num=v=>Number(String(v||'').replace(/[^\d.]/g,''))||0;
+const aud=n=>'A$'+n.toFixed(2);
+function received(o){ return o['Paid on']?num(o['Amount agreed']):0; }
+function refunded(o){ return o['Payment status']==='Refunded'?num(o['Refund amount']):0; }
+function crStatus(o){
+ if(o['Status']==='Cancellation requested') return o['Refund requested']==='Yes'?['Refund requested','s-req']:['Cancellation requested','s-req'];
+ if(o['Status']==='Declined') return ['Declined','s-dec'];
+ if(o['Payment status']==='Refund due') return ['Refund confirmed - to send','s-send'];
+ if(o['Payment status']==='Refunded') return ['Refunded','s-ok'];
+ return ['Cancelled','s-no'];
+}
+function crKind(o){
+ if(o['Status']==='Cancellation requested') return 'cancels';
+ if(o['Status']==='Declined') return 'declined';
+ return o['Payment status']==='Refund due'?'cancelled':'cancelledDone';
+}
+function fullName(o){ const n=[o['First name'],o['Last name']].filter(Boolean).join(' '); return n||o['Name']||'(no name)'; }
 
-function tile(o,key,k){
- const t=el('button',undefined,'tile'); t.type='button'; t.dataset.ref=o['Request number'];
- const l1=el('div',undefined,'l1'); l1.append(el('b',o['Name']||'(no name)'));
- const money=o['Amount agreed']&&key!=='pending'?'A$'+o['Amount agreed']:'';
- if(money) l1.append(el('span',money,'amt'));
- const l2=el('div',o['Service'],'l2');
- const l3=el('div',undefined,'l3'); l3.append(el('span',o['Date']+(o['Time']?' '+o['Time']:'')),el('span',o['Request number']));
- if(key==='awaiting'&&o['Payment status']==='Payment reported') l3.append(el('span','Says paid','flag'));
- if(key==='pending'&&o['Status']==='Change requested') l3.append(el('span','Changed details','flag'));
- if(key==='refunds') l3.append(el('span','Refund requested','flag'));
- if(key==='refundsDone') l3.append(el('span',o['Payment status']==='Refund due'?'To send':'Sent','flag'));
- if(key==='declined'&&o['Decline reason']) l3.append(el('span',o['Decline reason']));
- t.append(l1,l2,l3);
+function tile(o,key,k,tc){
+ const t=el('button',undefined,'tile t-'+tc); t.type='button'; t.dataset.ref=o['Request number'];
+ const l1=el('div',undefined,'l1'); l1.append(el('b',fullName(o)));
+ if(key==='cr'){ const [txt,cls]=crStatus(o); l1.append(el('span',txt,'st '+cls)); }
+ t.append(l1,el('div',o['Service'],'l2'));
+ {
+  const l3=el('div',undefined,'l3'); if(key!=='cr') l3.append(el('span',o['Date']+(o['Time']?' '+o['Time']:''))); l3.append(el('span',o['Request number']));
+  if(key==='awaiting'&&o['Payment status']==='Payment reported') l3.append(el('span','Says paid','flag'));
+  if(key==='pending'&&o['Status']==='Change requested') l3.append(el('span','Changed details','flag'));
+  t.append(l3);
+ }
+ const m=el('div',undefined,'money');
+ m.append(el('span','Agreed '+aud(num(o['Amount agreed']))));
+ const rc=el('span','Received '); rc.append(el('b',aud(received(o)))); m.append(rc);
+ if(key==='cr'&&(o['Refund amount']||o['Refund requested']==='Yes')){
+  const rf=el('span','Refunded '); rf.append(el('i',aud(refunded(o)))); m.append(rf);
+  if(o['Payment status']==='Refund due') m.append(el('span','('+aud(num(o['Refund amount']))+' to send)'));
+ }
+ t.append(m);
  t.onclick=()=>select(o['Request number']);
  return t;
 }
@@ -185,11 +216,11 @@ function renderList(){
   const total=c.groups.reduce((n,g)=>n+(DATA[g[0]]||[]).length,0);
   const h=el('div',undefined,'cat '+c.cls); h.append(el('span',c.title),el('span',String(total),'n')); list.append(h);
   const body=el('div',undefined,'cat-body '+c.cls);
-  c.groups.forEach(([key,title,k])=>{
+  c.groups.forEach(([key,title,k,tc])=>{
    const items=DATA[key]||[];
-   const s=el('div',undefined,'sub'); s.append(el('span',title),el('span',String(items.length))); s.lastChild.id='n-'+key; body.append(s);
-   if(!items.length){ const e=el('p','Nothing here.','empty'); e.style.padding='2px 14px'; body.append(e); }
-   items.forEach(o=>{ const t=tile(o,key,k); if(o['Request number']===SEL) { t.classList.add('sel'); t.setAttribute('aria-current','true'); } body.append(t); });
+   if(!c.flat){ const s=el('div',undefined,'sub '+tc); s.append(el('span',title),el('span',String(items.length))); s.lastChild.id='n-'+key; body.append(s); }
+   if(!items.length){ const e=el('p','Nothing here.','empty'); e.style.padding='6px 14px'; body.append(e); }
+   items.forEach(o=>{ const t=tile(o,key,k,tc); if(o['Request number']===SEL){ t.classList.add('sel'); t.setAttribute('aria-current','true'); } body.append(t); });
   });
   list.append(body);
  });
@@ -197,17 +228,23 @@ function renderList(){
 }
 
 function findItem(ref){
- for(const c of CATS) for(const [key,,k] of c.groups){ const o=(DATA[key]||[]).find(x=>x['Request number']===ref); if(o) return {o,key,kind:kindOf(o,key,k),cls:c.cls}; }
+ for(const c of CATS) for(const [key,,k,tc] of c.groups){ const o=(DATA[key]||[]).find(x=>x['Request number']===ref); if(o) return {o,key,kind:key==='cr'?crKind(o):k,cls:tc}; }
  return null;
 }
 
 function showPane(scroll){
  const pane=$('pane'); const f=SEL&&findItem(SEL);
  if(!f){ SEL=null; SHOWN=null; pane.className='pane'; pane.replaceChildren(el('p','Select a request on the left to see its details and options.','hint')); return; }
- const sig=f.o['Request number']+'|'+f.key;
+ const label=f.key==='cr'?crStatus(f.o)[0]:KINDLABEL[f.key];
+ const sig=f.o['Request number']+'|'+f.key+'|'+label;
  if(SHOWN!==sig){
   SHOWN=sig; pane.className='pane '+f.cls; pane.replaceChildren();
-  pane.append(el('h3',f.o['Name']||'(no name)'),el('span',KINDLABEL[f.key],'kind'),pane_(f.o,f.kind));
+  pane.append(el('h3',fullName(f.o)),el('span',label,'kind'));
+  const mb=el('div',undefined,'money-box');
+  const box=(t,v)=>{ const d=el('div',t); d.append(el('b',v)); mb.append(d); };
+  box('Amount agreed',aud(num(f.o['Amount agreed']))); box('Amount received',aud(received(f.o)));
+  if(f.key==='cr'&&(f.o['Refund amount']||f.o['Refund requested']==='Yes')){ box('Amount refunded',aud(refunded(f.o))); if(f.o['Payment status']==='Refund due') box('Refund to send',aud(num(f.o['Refund amount']))); }
+  pane.append(mb,pane_(f.o,f.kind));
  }
  if(scroll){ pane.scrollIntoView({behavior:'smooth',block:'start'}); try{ pane.focus({preventScroll:true}); }catch(e){} }
 }
@@ -273,9 +310,8 @@ async function load(){
  }
  $('bankwarn').hidden=!!j.bankSet;
  if(j.declineReasons) DECLINE=j.declineReasons;
- const hasRefund=o=>Number(o['Refund amount'])>0;
- DATA={pending:j.pending,awaiting:j.awaiting,paid:j.paid,cancels:j.cancels,refunds:j.refunds,
-  refundsDone:[...j.refundDue,...j.cancelled.filter(hasRefund)],cancelled:j.cancelled.filter(o=>!hasRefund(o)),declined:j.declined};
+ const crAll=[...j.cancels,...j.refunds,...j.refundDue,...j.cancelled,...j.declined];
+ DATA={pending:j.pending,awaiting:j.awaiting,paid:j.paid,cr:crAll};
  renderList(); showPane(false);
  return true;
 }
