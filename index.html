@@ -857,7 +857,7 @@ function fill(j){
  pay._j=j; drawPay();
  u.classList.toggle('ro',!!j.closed);
  drawSum(j);
- if(j.closed) say(uout,()=>t('closed'));
+ if(j.closed&&!document.getElementById('track').classList.contains('auto')) say(uout,()=>t('closed'));
  u.hidden=false;
 }
 const why=j=>()=>t(j.reason==='locked'?'locked':'nomatch');
