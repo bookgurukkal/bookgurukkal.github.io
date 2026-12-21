@@ -171,7 +171,7 @@ fieldset.female{border-top:5px solid #c2185b}
 .cancelbox select,.cancelbox input{width:100%;margin:4px 0 8px;padding:10px 12px;border:1px solid #d9bd85;border-radius:8px;font:inherit;background:#fff}
 .cancelbox .btn{margin-right:8px}
 #u .whorow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.whorow h3{margin:0}.btn.small{padding:7px 14px;font-size:.9rem;box-shadow:none}
-.payrow{margin:14px 0 4px}
+.payrow{margin:14px 0 4px;align-items:stretch}.paymade{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}.paymade small{font-size:.7rem;font-weight:400;opacity:.85}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.btnrow .btn{margin:0}
 @media (max-width:480px){.btnrow .btn{padding:10px 14px;font-size:.95rem}}
 
@@ -750,8 +750,7 @@ function drawPay(){
    if(/^https:\/\/revolut\.me\/[\w.\-]+$/.test(j.bank.revolut||'')){
     const ra=document.createElement('a'); ra.className='btn line'; ra.href=j.bank.revolut; ra.target='_blank'; ra.rel='noopener noreferrer'; ra.textContent=t('pay_revolut_btn'); ra.setAttribute('data-i','pay_revolut_btn'); prow.append(ra);
    }
-   const pb=document.createElement('button'); pb.className='btn'; pb.textContent=t('pay_made'); pb.setAttribute('data-i','pay_made'); pb.type='button'; pb.onclick=()=>doAction(pb,{action:'paid_report'}); prow.append(pb);
-   add('p',t('pay_made_n'),'note').setAttribute('data-i','pay_made_n');
+   const pb=document.createElement('button'); pb.className='btn paymade'; pb.type='button'; { const m1=document.createElement('span'); m1.textContent=t('pay_made'); m1.setAttribute('data-i','pay_made'); const m2=document.createElement('small'); m2.textContent=t('pay_made_n'); m2.setAttribute('data-i','pay_made_n'); pb.append(m1,m2); } pb.onclick=()=>doAction(pb,{action:'paid_report'}); prow.append(pb);
   } else add('p',t('pay_nobank'));
  } else if(j.status==='Declined'){
   add('p',t('declined_n'),'note');
