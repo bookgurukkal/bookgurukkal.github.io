@@ -87,6 +87,7 @@ pre{white-space:pre-wrap;margin:0;font:inherit}
 .tab{flex:0 0 auto;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-bottom:0;border-top:5px solid var(--line);border-radius:10px 10px 0 0;padding:8px 16px 9px;font:600 .95rem system-ui,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
 .tab .n{background:var(--turmeric);color:var(--ink);border-radius:20px;padding:0 9px;font-size:.85rem}
 .tab[data-tc=rely]{border-top-color:#c0392b}.tab[data-tc=amber]{border-top-color:#e9a319}.tab[data-tc=grn]{border-top-color:#1f6b2a}.tab[data-tc=red]{border-top-color:#8c1b12}.tab[data-tc=done]{border-top-color:#8a7358}
+.sub.blue{background:#1f4e79;color:#fff}.sub.purple{background:#5b2a86;color:#fff}.tile.t-blue{background:#f1f6fb;border-left-color:#1f4e79}.tile.t-purple{background:#f8f3fc;border-left-color:#5b2a86}.pane.blue{border-top-color:#1f4e79}.pane.purple{border-top-color:#5b2a86}.pane.blue .kind{background:#1f4e79}.pane.purple .kind{background:#5b2a86}.tab[data-tc=blue]{border-top-color:#1f4e79}.tab[data-tc=purple]{border-top-color:#5b2a86}.stars-r{color:#e9a319;letter-spacing:2px}.tile .pv{color:#5a4632;font-size:.9rem}
 .tab[aria-selected=true]{background:var(--kumkum);color:#ffe3a3}
 .tab:focus-visible{outline:3px solid var(--turmeric);outline-offset:-3px}
 .list>.sub{position:sticky;top:0;z-index:2}
@@ -185,7 +186,9 @@ const TABS=[
  {key:'awaiting',title:'Awaiting payment',tc:'amber',hint:'Select a booking on the left to see its details.'},
  {key:'paid',title:'Confirmed bookings',tc:'grn',hint:'Select a booking on the left to see its details.'},
  {key:'cr',title:'Cancellations and declines',tc:'red',hint:'Select a request on the left to see its details.'},
- {key:'done',title:'Completed bookings',tc:'done',hint:'Bookings whose date has passed, with their final status.'}];
+ {key:'done',title:'Completed bookings',tc:'done',hint:'Bookings whose date has passed, with their final status.'},
+ {key:'queries',title:'Queries',tc:'blue',hint:'Select a query on the left to read it.'},
+ {key:'feedback',title:'Feedback',tc:'purple',hint:'Select feedback on the left to read it, accept it and choose whether to show it on the website.'}];
 const KINDLABEL={pending:'Awaiting acceptance',awaiting:'Awaiting payment',paid:'Confirmed booking',done:'Completed booking'};
 let DATA={}, TAB='pending', SELS={}, SHOWN=null;
 
@@ -207,10 +210,12 @@ function itemKind(o,key){
  if(key==='cr') return o['Payment status']==='Refund due'?'cancelled':(o['Status']==='Declined'?'declined':'cancelledDone');
  return (key==='pending'&&isCancelReq(o))?'cancels':key;
 }
-function itemLabel(o,key){ return (isCx(o,key)||key==='done')?crStatus(o)[0]:KINDLABEL[key]; }
+const QF=k=>k==='queries'||k==='feedback';
+function itemLabel(o,key){ if(key==='queries') return o['Status']==='Handled'?'Handled':'New query'; if(key==='feedback') return o['Status']+(o['Status']==='Accepted'?(o['Show on website']==='Yes'?' · shown on website':' · not shown'):''); return (isCx(o,key)||key==='done')?crStatus(o)[0]:KINDLABEL[key]; }
 function fullName(o){ const n=[o['First name'],o['Last name']].filter(Boolean).join(' '); return n||o['Name']||'(no name)'; }
 
 function tile(o,key,tc,i){
+ if(QF(key)) return qfTile(o,key,tc,i);
  const t=el('button',undefined,'tile t-'+tc); t.type='button'; t.dataset.ref=o['Request number'];
  const l1=el('div',undefined,'l1'); l1.append(el('b',(i+1)+'. '+fullName(o)));
  if(isCx(o,key)||key==='done'){ const [txt,cls]=crStatus(o); l1.append(el('span',txt,'st '+cls)); }
@@ -231,6 +236,47 @@ function tile(o,key,tc,i){
  return t;
 }
 
+const stars=n=>'\u2605'.repeat(+n||0)+'\u2606'.repeat(5-(+n||0));
+function qfTile(o,key,tc,i){
+ const t=el('button',undefined,'tile t-'+tc); t.type='button'; t.dataset.ref=o['Request number'];
+ const l1=el('div',undefined,'l1'); l1.append(el('b',(i+1)+'. '+fullName(o)));
+ const fresh=key==='queries'?o['Status']==='New':o['Status']==='Pending';
+ if(fresh) l1.append(el('span',key==='queries'?'New':'To review','flag'));
+ else if(key==='feedback'&&o['Status']==='Accepted'&&o['Show on website']==='Yes') l1.append(el('span','Shown','st s-ok'));
+ t.append(l1);
+ if(key==='feedback') t.append(el('div',stars(o['Rating']),'l2 stars-r'));
+ const msgText=String(o['Message']||'(no message)'); t.append(el('div',msgText.length>80?msgText.slice(0,80)+'\u2026':msgText,'pv'));
+ const l3=el('div',undefined,'l3'); l3.append(el('span',String(o['Received']||'').slice(0,10)),el('span',o['Request number'])); if(key==='queries'&&o['Status']==='Handled') l3.append(el('span','Handled')); t.append(l3);
+ t.onclick=()=>select(o['Request number']);
+ return t;
+}
+function qfPane(o,key){
+ const body=el('div',undefined,'body'); const dl=el('dl');
+ row(dl,'Name',fullName(o));
+ if(key==='queries'&&o['Phone']) row(dl,'Phone',link('tel:'+o['Phone'].replace(/[^\d+]/g,''),o['Phone']));
+ if(o['Email']) row(dl,'Email',link('mailto:'+o['Email'],o['Email']));
+ if(key==='feedback') row(dl,'Rating',el('span',stars(o['Rating'])+'  ('+o['Rating']+' of 5)','stars-r'));
+ row(dl,key==='queries'?'Message':'Feedback',pre(o['Message']||'(no message)'));
+ row(dl,'Received',o['Received']);
+ if(o['Handled on']) row(dl,'Handled',o['Handled on']);
+ if(o['Decided on']) row(dl,'Decided',o['Decided on']);
+ body.append(dl);
+ const id=o['Request number'], act=el('div',undefined,'act');
+ const mk=(text,action,okText,cls,ask)=>{ const b=el('button',text,'btn '+(cls||'')); b.type='button'; b.onclick=()=>{ if(ask&&!confirm(ask)) return; doAct(b,action,{id},okText); }; act.append(b); };
+ if(key==='queries'){
+  if(o['Email']){ const a=link('mailto:'+o['Email']+'?subject='+encodeURIComponent('Your question to Shiva Sri Nathan Gurukkal'),'Reply by email'); a.className='btn'; act.append(a); }
+  if(o['Status']==='New') mk('Mark as handled','admin_query_done','Marked '+id+' as handled.','ok');
+  else mk('Reopen','admin_query_reopen','Reopened '+id+'.','alt');
+ } else {
+  if(o['Status']==='Pending'){ mk('Accept','admin_fb_accept','Accepted this feedback. You can now choose to show it on the website.','ok'); mk('Reject','admin_fb_reject','Rejected this feedback.','alt','Reject this feedback? It will never be shown on the website.'); }
+  else if(o['Status']==='Accepted'){
+   if(o['Show on website']==='Yes') mk('Hide from website','admin_fb_hide','It is no longer shown on the website.','alt');
+   else mk('Show on website','admin_fb_show','It is now shown on the Feedback page of the website.','ok');
+  } else body.append(el('p','This feedback was rejected and is not shown.','empty'));
+ }
+ if(act.childNodes.length) body.append(act);
+ return body;
+}
 function renderTabs(){
  const bar=$('tabs'); bar.replaceChildren();
  TABS.forEach(T=>{
@@ -268,9 +314,9 @@ function showPane(scroll){
   pane.append(el('h3',fullName(f.o)),el('span',label,'kind'));
   const mb=el('div',undefined,'money-box');
   const box=(t,v)=>{ const d=el('div',t); d.append(el('b',v)); mb.append(d); };
-  box('Amount agreed',aud(num(f.o['Amount agreed']))); box('Amount received',aud(received(f.o)));
-  if(isCx(f.o,f.key)&&(f.o['Refund amount']||f.o['Refund requested']==='Yes')){ box('Amount refunded',aud(refunded(f.o))); if(f.o['Payment status']==='Refund due') box('Refund to send',aud(num(f.o['Refund amount']))); }
-  pane.append(mb,pane_(f.o,f.kind));
+  if(!QF(f.key)){ box('Amount agreed',aud(num(f.o['Amount agreed']))); box('Amount received',aud(received(f.o))); }
+  if(!QF(f.key)&&isCx(f.o,f.key)&&(f.o['Refund amount']||f.o['Refund requested']==='Yes')){ box('Amount refunded',aud(refunded(f.o))); if(f.o['Payment status']==='Refund due') box('Refund to send',aud(num(f.o['Refund amount']))); }
+  if(QF(f.key)) pane.append(qfPane(f.o,f.key)); else pane.append(mb,pane_(f.o,f.kind));
  }
  if(scroll){ pane.scrollIntoView({behavior:'smooth',block:'start'}); try{ pane.focus({preventScroll:true}); }catch(e){} }
 }
@@ -338,7 +384,8 @@ async function load(){
  $('bankwarn').hidden=!!j.bankSet;
  if(j.declineReasons) DECLINE=j.declineReasons;
  const crAll=[...j.refundDue,...j.cancelled,...j.declined];
- DATA={pending:[...j.cancelReq,...j.pending],awaiting:j.awaiting,paid:j.paid,cr:crAll,done:j.done};
+ const qs=(j.queries||[]).map(o=>({...o,'Request number':o['Query number']})), fbs=(j.feedback||[]).map(o=>({...o,'Request number':o['Feedback number']}));
+ DATA={pending:[...j.cancelReq,...j.pending],awaiting:j.awaiting,paid:j.paid,cr:crAll,done:j.done,queries:qs,feedback:fbs};
  renderTabs(); renderList(); showPane(false);
  return true;
 }
