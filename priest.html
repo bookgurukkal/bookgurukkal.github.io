@@ -87,7 +87,7 @@ pre{white-space:pre-wrap;margin:0;font:inherit}
 .tab{flex:0 0 auto;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-bottom:0;border-top:5px solid var(--line);border-radius:10px 10px 0 0;padding:8px 16px 9px;font:600 .95rem system-ui,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
 .tab .n{background:var(--turmeric);color:var(--ink);border-radius:20px;padding:0 9px;font-size:.85rem}
 .tab[data-tc=rely]{border-top-color:#c0392b}.tab[data-tc=amber]{border-top-color:#e9a319}.tab[data-tc=grn]{border-top-color:#1f6b2a}.tab[data-tc=red]{border-top-color:#8c1b12}.tab[data-tc=done]{border-top-color:#8a7358}
-.sub.blue{background:#1f4e79;color:#fff}.sub.purple{background:#5b2a86;color:#fff}.tile.t-blue{background:#f1f6fb;border-left-color:#1f4e79}.tile.t-purple{background:#f8f3fc;border-left-color:#5b2a86}.pane.blue{border-top-color:#1f4e79}.pane.purple{border-top-color:#5b2a86}.pane.blue .kind{background:#1f4e79}.pane.purple .kind{background:#5b2a86}.tab[data-tc=blue]{border-top-color:#1f4e79}.tab[data-tc=purple]{border-top-color:#5b2a86}.convo{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}.bub{max-width:88%;padding:8px 12px;border-radius:12px;font-size:.95rem;white-space:pre-wrap;word-break:break-word}.bub small{display:block;color:#7a5a3a;font-size:.75rem;margin-top:3px}.bub.c{align-self:flex-start;background:#e8f0f8;border:1px solid #c5d6e8}.bub.g{align-self:flex-end;background:#fff1d0;border:1px solid #e8c77d}.replybox{width:100%;margin:6px 0 0;padding:8px;border:1px solid #c9b48f;border-radius:8px;font:inherit}.cnt{font-size:.75rem;color:#5a4632}
+.sub.blue{background:#1f4e79;color:#fff}.sub.purple{background:#5b2a86;color:#fff}.tile.t-blue{background:#f1f6fb;border-left-color:#1f4e79}.tile.t-purple{background:#f8f3fc;border-left-color:#5b2a86}.pane.blue{border-top-color:#1f4e79}.pane.purple{border-top-color:#5b2a86}.pane.blue .kind{background:#1f4e79}.pane.purple .kind{background:#5b2a86}.tab[data-tc=blue]{border-top-color:#1f4e79}.tab[data-tc=purple]{border-top-color:#5b2a86}.plist{white-space:pre-line}.convo{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}.bub{max-width:88%;padding:8px 12px;border-radius:12px;font-size:.95rem;white-space:pre-wrap;word-break:break-word}.bub small{display:block;color:#7a5a3a;font-size:.75rem;margin-top:3px}.bub.c{align-self:flex-start;background:#e8f0f8;border:1px solid #c5d6e8}.bub.g{align-self:flex-end;background:#fff1d0;border:1px solid #e8c77d}.replybox{width:100%;margin:6px 0 0;padding:8px;border:1px solid #c9b48f;border-radius:8px;font:inherit}.cnt{font-size:.75rem;color:#5a4632}
 .stars-r{color:#e9a319;letter-spacing:2px}.tile .pv{color:#5a4632;font-size:.9rem}
 .tab .n{margin-left:2px}@media(max-width:600px){.tabs{gap:4px}.tab{flex:1 1 auto;justify-content:space-between;padding:6px 10px 7px;font-size:.82rem;gap:6px}}
 .tab[aria-selected=true]{background:var(--kumkum);color:#ffe3a3}
@@ -160,6 +160,7 @@ function details(o){
  row(dl,'Name',who);
  if(o['Phone']) row(dl,'Phone',link('tel:'+o['Phone'].replace(/[^\d+]/g,''),o['Phone']));
  if(o['Email']) row(dl,'Email',link('mailto:'+o['Email'],o['Email']));
+ { const th=(DATA.queries||[]).find(q=>sameP(q,o['Phone'],o['Last name']||String(o['Name']||'').trim().split(/\s+/).pop())); if(th) row(dl,'Queries',el('span',th.msgs.length+(th.msgs.length===1?' message':' messages')+' \u00b7 see the Queries tab'+(th.Status==='New'?' (unanswered)':''))); }
  row(dl,'Service',o['Service']);
  row(dl,'Date and time',[o['Date'],o['Time']||'any time'].join(' · ')+(o['Mode']==='Online'?'  (Sydney time)':''));
  row(dl,'Mode',o['Mode']);
@@ -238,6 +239,10 @@ function tile(o,key,tc,i){
  return t;
 }
 
+const pkey=v=>{ const d=String(v||'').replace(/\D/g,''); return d.length>=6?d.slice(-9):''; };
+const lkey=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s'\u2019`\u00b4.,_-]/g,'');
+let ALLB=[];
+const sameP=(o,ph,ln)=>{ const last=o['Last name']||String(o['Name']||'').trim().split(/\s+/).pop(); return pkey(o['Phone'])===pkey(ph)&&pkey(ph)&&lkey(last)===lkey(ln); };
 const tm=v=>/^[0-9]{4}-/.test(v||'')?v:'';
 function buildThreads(qs,rs){
  const g={};
@@ -279,6 +284,8 @@ function qfPane(o,key){
  if(o['Decided on']) row(dl,'Decided',o['Decided on']);
  body.append(dl);
  if(key==='queries'){
+  const bk=ALLB.filter(b=>sameP(b,o['Phone'],o['Last name']));
+  row(dl,'Bookings',bk.length?el('span',bk.map(b=>b['Request number']+' \u00b7 '+b['Service']+' \u00b7 '+b['Date']+' \u00b7 '+(b['Status']+(b['Status']==='Accepted'?' ('+(b['Payment status']||'')+')':''))).join('\n'),'plist'):'None');
   const cv=el('div',undefined,'convo'); cv.setAttribute('aria-label','Conversation');
   o.msgs.forEach(m=>{ const bb=el('div',m.text,'bub '+m.from); bb.append(el('small',(m.from==='c'?fullName(o):'You')+(m.time?' \u00b7 '+m.time:'')+(m.failed?' \u00b7 email could not be sent':''))); cv.append(bb); });
   body.append(cv);
@@ -286,9 +293,9 @@ function qfPane(o,key){
  const id=o['Request number'], act=el('div',undefined,'act');
  const mk=(text,action,okText,cls,ask)=>{ const b=el('button',text,'btn '+(cls||'')); b.type='button'; b.onclick=()=>{ if(ask&&!confirm(ask)) return; doAct(b,action,{id},okText); }; act.append(b); };
  if(key==='queries'){
-  const ta=el('textarea'); ta.className='replybox'; ta.rows=4; ta.maxLength=1000; ta.id='reply-'+id; ta.placeholder=o['Email']?'Type your reply. It is emailed to '+o['Email']+' when you press Reply.':'This person gave no email address, so a reply cannot be sent.'; ta.setAttribute('aria-label','Your reply'); ta.disabled=!o['Email'];
+  const ta=el('textarea'); ta.className='replybox'; ta.rows=4; ta.maxLength=1000; ta.id='reply-'+id; ta.placeholder=o['Email']?'Type your reply. It is emailed to '+o['Email']+' when you press Reply.':'No email address was given. Your reply is saved, and the customer can read it by looking up their booking with their phone number and last name.'; ta.setAttribute('aria-label','Your reply');
   body.append(ta);
-  const rb=el('button','Reply','btn'); rb.type='button'; rb.disabled=!o['Email'];
+  const rb=el('button','Reply','btn'); rb.type='button';
   rb.onclick=()=>{ const m=ta.value.trim(); if(!m){ msg('Type your reply first.'); ta.focus(); return; } doAct(rb,'admin_query_reply',{id,Message:m},'Reply sent to '+fullName(o)+'.'); };
   act.append(rb);
   if(o['Status']==='New') mk('Mark as handled','admin_query_done','Marked this conversation as handled.','alt');
@@ -410,6 +417,7 @@ async function load(){
  $('bankwarn').hidden=!!j.bankSet;
  if(j.declineReasons) DECLINE=j.declineReasons;
  const crAll=[...j.refundDue,...j.cancelled,...j.declined];
+ { const seen={}; ALLB=[...j.pending,...j.cancelReq,...j.awaiting,...j.paid,...j.done,...j.refundDue,...j.cancelled,...j.declined].filter(o=>!seen[o['Request number']]&&(seen[o['Request number']]=1)); }
  const qs=buildThreads(j.queries||[],j.replies||[]), fbs=(j.feedback||[]).map(o=>({...o,'Request number':o['Feedback number']}));
  DATA={pending:[...j.cancelReq,...j.pending],awaiting:j.awaiting,paid:j.paid,cr:crAll,done:j.done,queries:qs,feedback:fbs};
  renderTabs(); renderList(); showPane(false);
@@ -422,7 +430,7 @@ async function doAct(btn,action,extra,okText){
   const j=await call(action,extra);
   if(j.ok){
    await load();
-   const em={sent:' Email sent to the customer.',none:' The customer gave no email address, so no email was sent.',failed:' The email could not be sent, so please let the customer know yourself.'}
+   const em={sent:' Email sent to the customer.',none:' No email address was given, so no email was sent. The customer will see it when they look up their booking with their phone number and last name.',failed:' The email could not be sent, so please let the customer know yourself.'}
    if(j.emailed==='failed'&&j.mailError) em.failed+=' (Reason: '+j.mailError+')';
    msg(okText+(em[j.emailed]||''),j.emailed!=='failed'); return;
   }
