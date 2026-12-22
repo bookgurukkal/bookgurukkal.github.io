@@ -206,6 +206,7 @@ fieldset.female{border-top:5px solid #c2185b}
 body[data-view=detail] #detail,body[data-view=book] #book,body[data-view=jathagam] #jathagam,body[data-view=track] #track,body[data-view=gallery] #gallery{display:block}
 body:not([data-view=home]) header.hero{display:none}
 #services,#about,#horoscope{display:none}body[data-view=services] #services,body[data-view=about] #about,body[data-view=horoscope] #horoscope{display:block}
+#horoscope .grid{columns:auto;display:block}#horoscope .grid article{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;margin:0}#horoscope article h3{grid-column:1/-1}#horoscope .svc{border-bottom:1px dashed #e3c68a}@media(max-width:440px){#horoscope .grid article{grid-template-columns:1fr}}
 article .svc a.more{display:inline-block;margin-top:6px;color:var(--kumkum);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .dhead{display:flex;gap:18px;align-items:center;margin:8px 0 14px}
 .dhead .ico{font-size:3rem;width:72px;height:72px;flex:none;display:flex;align-items:center;justify-content:center}
