@@ -87,7 +87,8 @@ pre{white-space:pre-wrap;margin:0;font:inherit}
 .tab{flex:0 0 auto;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-bottom:0;border-top:5px solid var(--line);border-radius:10px 10px 0 0;padding:8px 16px 9px;font:600 .95rem system-ui,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
 .tab .n{background:var(--turmeric);color:var(--ink);border-radius:20px;padding:0 9px;font-size:.85rem}
 .tab[data-tc=rely]{border-top-color:#c0392b}.tab[data-tc=amber]{border-top-color:#e9a319}.tab[data-tc=grn]{border-top-color:#1f6b2a}.tab[data-tc=red]{border-top-color:#8c1b12}.tab[data-tc=done]{border-top-color:#8a7358}
-.sub.blue{background:#1f4e79;color:#fff}.sub.purple{background:#5b2a86;color:#fff}.tile.t-blue{background:#f1f6fb;border-left-color:#1f4e79}.tile.t-purple{background:#f8f3fc;border-left-color:#5b2a86}.pane.blue{border-top-color:#1f4e79}.pane.purple{border-top-color:#5b2a86}.pane.blue .kind{background:#1f4e79}.pane.purple .kind{background:#5b2a86}.tab[data-tc=blue]{border-top-color:#1f4e79}.tab[data-tc=purple]{border-top-color:#5b2a86}.stars-r{color:#e9a319;letter-spacing:2px}.tile .pv{color:#5a4632;font-size:.9rem}
+.sub.blue{background:#1f4e79;color:#fff}.sub.purple{background:#5b2a86;color:#fff}.tile.t-blue{background:#f1f6fb;border-left-color:#1f4e79}.tile.t-purple{background:#f8f3fc;border-left-color:#5b2a86}.pane.blue{border-top-color:#1f4e79}.pane.purple{border-top-color:#5b2a86}.pane.blue .kind{background:#1f4e79}.pane.purple .kind{background:#5b2a86}.tab[data-tc=blue]{border-top-color:#1f4e79}.tab[data-tc=purple]{border-top-color:#5b2a86}.convo{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}.bub{max-width:88%;padding:8px 12px;border-radius:12px;font-size:.95rem;white-space:pre-wrap;word-break:break-word}.bub small{display:block;color:#7a5a3a;font-size:.75rem;margin-top:3px}.bub.c{align-self:flex-start;background:#e8f0f8;border:1px solid #c5d6e8}.bub.g{align-self:flex-end;background:#fff1d0;border:1px solid #e8c77d}.replybox{width:100%;margin:6px 0 0;padding:8px;border:1px solid #c9b48f;border-radius:8px;font:inherit}.cnt{font-size:.75rem;color:#5a4632}
+.stars-r{color:#e9a319;letter-spacing:2px}.tile .pv{color:#5a4632;font-size:.9rem}
 .tab[aria-selected=true]{background:var(--kumkum);color:#ffe3a3}
 .tab:focus-visible{outline:3px solid var(--turmeric);outline-offset:-3px}
 .list>.sub{position:sticky;top:0;z-index:2}
@@ -134,7 +135,7 @@ let code='';
 try{ code=sessionStorage.getItem('pc')||''; }catch(e){}
 
 const REASONS={setup:'The passcode is not set up in the Apps Script yet.',passcode:'Wrong passcode.',locked:'Too many wrong tries. Please wait 15 minutes.',
- missing:'That booking was not found.',state:'That booking has already been updated. Refreshing.',amount:'Enter an amount above 0, for example 150 or 120.50.',reason:'Please choose a reason first.',refund:'Enter a refund amount from 0 up to the amount paid.'};
+ missing:'That booking was not found.',reply:'Type a reply of up to 1000 characters.',noemail:'This person gave no email address, so a reply cannot be sent.',state:'That booking has already been updated. Refreshing.',amount:'Enter an amount above 0, for example 150 or 120.50.',reason:'Please choose a reason first.',refund:'Enter a refund amount from 0 up to the amount paid.'};
 let DECLINE=['Not available on that date or time','Outside the service area','Service not offered for these details','Details incomplete or unclear','Duplicate request','Other'];
 
 async function call(action,extra){
@@ -187,7 +188,7 @@ const TABS=[
  {key:'paid',title:'Confirmed bookings',tc:'grn',hint:'Select a booking on the left to see its details.'},
  {key:'cr',title:'Cancellations and declines',tc:'red',hint:'Select a request on the left to see its details.'},
  {key:'done',title:'Completed bookings',tc:'done',hint:'Bookings whose date has passed, with their final status.'},
- {key:'queries',title:'Queries',tc:'blue',hint:'Select a query on the left to read it.'},
+ {key:'queries',title:'Queries',tc:'blue',hint:'Select a conversation on the left to read it and reply.'},
  {key:'feedback',title:'Feedback',tc:'purple',hint:'Select feedback on the left to read it, accept it and choose whether to show it on the website.'}];
 const KINDLABEL={pending:'Awaiting acceptance',awaiting:'Awaiting payment',paid:'Confirmed booking',done:'Completed booking'};
 let DATA={}, TAB='pending', SELS={}, SHOWN=null;
@@ -211,7 +212,7 @@ function itemKind(o,key){
  return (key==='pending'&&isCancelReq(o))?'cancels':key;
 }
 const QF=k=>k==='queries'||k==='feedback';
-function itemLabel(o,key){ if(key==='queries') return o['Status']==='Handled'?'Handled':'New query'; if(key==='feedback') return o['Status']+(o['Status']==='Accepted'?(o['Show on website']==='Yes'?' · shown on website':' · not shown'):''); return (isCx(o,key)||key==='done')?crStatus(o)[0]:KINDLABEL[key]; }
+function itemLabel(o,key){ if(key==='queries') return (o['Status']==='Handled'?'Handled':'New message')+' \u00b7 '+o.msgs.length+(o.msgs.length===1?' message':' messages'); if(key==='feedback') return o['Status']+(o['Status']==='Accepted'?(o['Show on website']==='Yes'?' · shown on website':' · not shown'):''); return (isCx(o,key)||key==='done')?crStatus(o)[0]:KINDLABEL[key]; }
 function fullName(o){ const n=[o['First name'],o['Last name']].filter(Boolean).join(' '); return n||o['Name']||'(no name)'; }
 
 function tile(o,key,tc,i){
@@ -236,6 +237,22 @@ function tile(o,key,tc,i){
  return t;
 }
 
+const tm=v=>/^[0-9]{4}-/.test(v||'')?v:'';
+function buildThreads(qs,rs){
+ const g={};
+ qs.forEach(q=>{ (g[q.thread]=g[q.thread]||{q:[],r:[]}).q.push(q); });
+ rs.forEach(r=>{ if(g[r.thread]) g[r.thread].r.push(r); });
+ const out=Object.values(g).map(t=>{
+  const msgs=[...t.q.map(q=>({from:'c',time:tm(q['Received']),text:q['Message'],id:q['Query number']})),...t.r.map(r=>({from:'g',time:tm(r['Sent']),text:r['Message'],failed:r['Emailed']==='failed'}))];
+  msgs.sort((a,b)=>a.time.localeCompare(b.time)||(a.from==='c'?-1:1)); 
+  const last=t.q[t.q.length-1], email=[...t.q].reverse().map(q=>q['Email']).find(Boolean)||'';
+  const lm=msgs[msgs.length-1];
+  return {'Request number':last['Query number'],'First name':last['First name'],'Last name':last['Last name'],Phone:last['Phone'],Email:email,
+   Status:t.q.some(q=>q['Status']==='New')?'New':'Handled',msgs,Message:lm.text,lastFrom:lm.from,Received:lm.time||last['Received'],'Handled on':''};
+ });
+ out.sort((a,b)=>(b.Status==='New')-(a.Status==='New')||String(b.Received).localeCompare(String(a.Received)));
+ return out;
+}
 const stars=n=>'\u2605'.repeat(+n||0)+'\u2606'.repeat(5-(+n||0));
 function qfTile(o,key,tc,i){
  const t=el('button',undefined,'tile t-'+tc); t.type='button'; t.dataset.ref=o['Request number'];
@@ -245,8 +262,8 @@ function qfTile(o,key,tc,i){
  else if(key==='feedback'&&o['Status']==='Accepted'&&o['Show on website']==='Yes') l1.append(el('span','Shown','st s-ok'));
  t.append(l1);
  if(key==='feedback') t.append(el('div',stars(o['Rating']),'l2 stars-r'));
- const msgText=String(o['Message']||'(no message)'); t.append(el('div',msgText.length>80?msgText.slice(0,80)+'\u2026':msgText,'pv'));
- const l3=el('div',undefined,'l3'); l3.append(el('span',String(o['Received']||'').slice(0,10)),el('span',o['Request number'])); if(key==='queries'&&o['Status']==='Handled') l3.append(el('span','Handled')); t.append(l3);
+ const msgText=(o.lastFrom==='g'?'You: ':'')+String(o['Message']||'(no message)'); t.append(el('div',msgText.length>80?msgText.slice(0,80)+'\u2026':msgText,'pv'));
+ const l3=el('div',undefined,'l3'); l3.append(el('span',String(o['Received']||'').slice(0,10)),el('span',o['Request number'])); if(key==='queries'){ l3.append(el('span',o.msgs.length+(o.msgs.length===1?' message':' messages'),'cnt')); if(o['Status']==='Handled') l3.append(el('span','Handled')); } t.append(l3);
  t.onclick=()=>select(o['Request number']);
  return t;
 }
@@ -256,17 +273,25 @@ function qfPane(o,key){
  if(key==='queries'&&o['Phone']) row(dl,'Phone',link('tel:'+o['Phone'].replace(/[^\d+]/g,''),o['Phone']));
  if(o['Email']) row(dl,'Email',link('mailto:'+o['Email'],o['Email']));
  if(key==='feedback') row(dl,'Rating',el('span',stars(o['Rating'])+'  ('+o['Rating']+' of 5)','stars-r'));
- row(dl,key==='queries'?'Message':'Feedback',pre(o['Message']||'(no message)'));
- row(dl,'Received',o['Received']);
- if(o['Handled on']) row(dl,'Handled',o['Handled on']);
+ if(key==='feedback') row(dl,'Feedback',pre(o['Message']||'(no message)'));
+ if(key==='feedback') row(dl,'Received',o['Received']);
  if(o['Decided on']) row(dl,'Decided',o['Decided on']);
  body.append(dl);
+ if(key==='queries'){
+  const cv=el('div',undefined,'convo'); cv.setAttribute('aria-label','Conversation');
+  o.msgs.forEach(m=>{ const bb=el('div',m.text,'bub '+m.from); bb.append(el('small',(m.from==='c'?fullName(o):'You')+(m.time?' \u00b7 '+m.time:'')+(m.failed?' \u00b7 email could not be sent':''))); cv.append(bb); });
+  body.append(cv);
+ }
  const id=o['Request number'], act=el('div',undefined,'act');
  const mk=(text,action,okText,cls,ask)=>{ const b=el('button',text,'btn '+(cls||'')); b.type='button'; b.onclick=()=>{ if(ask&&!confirm(ask)) return; doAct(b,action,{id},okText); }; act.append(b); };
  if(key==='queries'){
-  if(o['Email']){ const a=link('mailto:'+o['Email']+'?subject='+encodeURIComponent('Your question to Shiva Sri Nathan Gurukkal'),'Reply by email'); a.className='btn'; act.append(a); }
-  if(o['Status']==='New') mk('Mark as handled','admin_query_done','Marked '+id+' as handled.','ok');
-  else mk('Reopen','admin_query_reopen','Reopened '+id+'.','alt');
+  const ta=el('textarea'); ta.className='replybox'; ta.rows=4; ta.maxLength=1000; ta.id='reply-'+id; ta.placeholder=o['Email']?'Type your reply. It is emailed to '+o['Email']+' when you press Reply.':'This person gave no email address, so a reply cannot be sent.'; ta.setAttribute('aria-label','Your reply'); ta.disabled=!o['Email'];
+  body.append(ta);
+  const rb=el('button','Reply','btn'); rb.type='button'; rb.disabled=!o['Email'];
+  rb.onclick=()=>{ const m=ta.value.trim(); if(!m){ msg('Type your reply first.'); ta.focus(); return; } doAct(rb,'admin_query_reply',{id,Message:m},'Reply sent to '+fullName(o)+'.'); };
+  act.append(rb);
+  if(o['Status']==='New') mk('Mark as handled','admin_query_done','Marked this conversation as handled.','alt');
+  else mk('Reopen','admin_query_reopen','Reopened this conversation.','alt');
  } else {
   if(o['Status']==='Pending'){ mk('Accept','admin_fb_accept','Accepted this feedback. You can now choose to show it on the website.','ok'); mk('Reject','admin_fb_reject','Rejected this feedback.','alt','Reject this feedback? It will never be shown on the website.'); }
   else if(o['Status']==='Accepted'){
@@ -384,7 +409,7 @@ async function load(){
  $('bankwarn').hidden=!!j.bankSet;
  if(j.declineReasons) DECLINE=j.declineReasons;
  const crAll=[...j.refundDue,...j.cancelled,...j.declined];
- const qs=(j.queries||[]).map(o=>({...o,'Request number':o['Query number']})), fbs=(j.feedback||[]).map(o=>({...o,'Request number':o['Feedback number']}));
+ const qs=buildThreads(j.queries||[],j.replies||[]), fbs=(j.feedback||[]).map(o=>({...o,'Request number':o['Feedback number']}));
  DATA={pending:[...j.cancelReq,...j.pending],awaiting:j.awaiting,paid:j.paid,cr:crAll,done:j.done,queries:qs,feedback:fbs};
  renderTabs(); renderList(); showPane(false);
  return true;
