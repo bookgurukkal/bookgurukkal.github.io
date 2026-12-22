@@ -83,12 +83,13 @@ pre{white-space:pre-wrap;margin:0;font:inherit}
 .pane .hint{color:#7a5a3a;margin:60px 10px;text-align:center}
 .pane .body{padding:0;border:0}
 .gap-s{height:4px}
-.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:3px solid var(--kumkum);margin-top:6px;padding-bottom:0;-webkit-overflow-scrolling:touch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:3px solid var(--kumkum);margin-top:6px;padding-bottom:0}
 .tab{flex:0 0 auto;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-bottom:0;border-top:5px solid var(--line);border-radius:10px 10px 0 0;padding:8px 16px 9px;font:600 .95rem system-ui,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
 .tab .n{background:var(--turmeric);color:var(--ink);border-radius:20px;padding:0 9px;font-size:.85rem}
 .tab[data-tc=rely]{border-top-color:#c0392b}.tab[data-tc=amber]{border-top-color:#e9a319}.tab[data-tc=grn]{border-top-color:#1f6b2a}.tab[data-tc=red]{border-top-color:#8c1b12}.tab[data-tc=done]{border-top-color:#8a7358}
 .sub.blue{background:#1f4e79;color:#fff}.sub.purple{background:#5b2a86;color:#fff}.tile.t-blue{background:#f1f6fb;border-left-color:#1f4e79}.tile.t-purple{background:#f8f3fc;border-left-color:#5b2a86}.pane.blue{border-top-color:#1f4e79}.pane.purple{border-top-color:#5b2a86}.pane.blue .kind{background:#1f4e79}.pane.purple .kind{background:#5b2a86}.tab[data-tc=blue]{border-top-color:#1f4e79}.tab[data-tc=purple]{border-top-color:#5b2a86}.convo{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}.bub{max-width:88%;padding:8px 12px;border-radius:12px;font-size:.95rem;white-space:pre-wrap;word-break:break-word}.bub small{display:block;color:#7a5a3a;font-size:.75rem;margin-top:3px}.bub.c{align-self:flex-start;background:#e8f0f8;border:1px solid #c5d6e8}.bub.g{align-self:flex-end;background:#fff1d0;border:1px solid #e8c77d}.replybox{width:100%;margin:6px 0 0;padding:8px;border:1px solid #c9b48f;border-radius:8px;font:inherit}.cnt{font-size:.75rem;color:#5a4632}
 .stars-r{color:#e9a319;letter-spacing:2px}.tile .pv{color:#5a4632;font-size:.9rem}
+.tab .n{margin-left:2px}@media(max-width:600px){.tabs{gap:4px}.tab{flex:1 1 auto;justify-content:space-between;padding:6px 10px 7px;font-size:.82rem;gap:6px}}
 .tab[aria-selected=true]{background:var(--kumkum);color:#ffe3a3}
 .tab:focus-visible{outline:3px solid var(--turmeric);outline-offset:-3px}
 .list>.sub{position:sticky;top:0;z-index:2}
